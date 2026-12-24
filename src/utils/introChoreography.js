@@ -19,6 +19,8 @@ import { spring } from './motionTokens'
 
 export const STORY = {
   signature: {
+    /** The pen waits for fonts and a smooth run of frames, up to this long. */
+    calmCapMs: 1400,
     /** Cloud pen, in cloud viewBox units per second. */
     pen: {
       speed: 360,
@@ -76,6 +78,38 @@ export const PILL_EXPAND_MS = STORY.arrival.pillExpandMs
 export const LANDING_DELAY_MS = Math.round(
   PILL_EXPAND_MS * STORY.arrival.landingAtProgress,
 )
+
+/**
+ * Calls back once fonts are in and a few frames in a row arrive on time, i.e.
+ * the page's own start-up work is done. Returns a cancel function.
+ */
+export function whenCalm(callback) {
+  let raf = 0
+  let done = false
+  const finish = () => {
+    if (done) return
+    stop()
+    callback()
+  }
+  const cap = window.setTimeout(finish, STORY.signature.calmCapMs)
+  const stop = () => {
+    done = true
+    window.clearTimeout(cap)
+    cancelAnimationFrame(raf)
+  }
+  let last = 0
+  let streak = 0
+  const watch = (now) => {
+    streak = last && now - last < 40 ? streak + 1 : 0
+    last = now
+    if (streak >= 5) finish()
+    else raf = requestAnimationFrame(watch)
+  }
+  Promise.resolve(document.fonts?.ready).then(() => {
+    if (!done) raf = requestAnimationFrame(watch)
+  })
+  return stop
+}
 
 let landingStarted = false
 const listeners = new Set()

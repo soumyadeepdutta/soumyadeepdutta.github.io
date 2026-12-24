@@ -194,6 +194,9 @@ export async function createDeskScene({ canvas, stage, root, reduced, onSelect }
     packetColor.setHex(p.packet)
     steam.material.uniforms.uColor.value.setHex(p.ink)
     const answer = new THREE.Color(p.answer)
+    // Colours must exist before the shaders compile, or they compile twice.
+    for (let i = 0; i < packetCount; i++) packets.setColorAt(i, rawColor)
+    packets.instanceColor.needsUpdate = true
     for (let i = 0; i < PULSES * 2; i++) {
       pulses.setColorAt(i, i < PULSES ? packetColor : answer)
     }
@@ -552,6 +555,7 @@ export async function createDeskScene({ canvas, stage, root, reduced, onSelect }
   // never stutters. The canvas stays hidden until the scene is ready.
   camera.position.set(0, -2, 90)
   camera.lookAt(0, -2, 0)
+  for (const extra of [steam, packets, pulses]) await renderer.compileAsync(extra, camera, scene)
   for (const g of Object.values(groups)) {
     await breathe()
     g.object.visible = true
@@ -562,6 +566,7 @@ export async function createDeskScene({ canvas, stage, root, reduced, onSelect }
     g.ink.setProgress(0)
     g.object.visible = false
   }
+  await breathe()
   packets.visible = pulses.visible = true
   renderer.render(scene, camera)
   packets.visible = pulses.visible = false

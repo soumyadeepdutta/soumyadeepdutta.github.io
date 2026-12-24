@@ -320,6 +320,7 @@
   transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
 }
 
+.navbar.introBusy .pill,
 .navbar.expanded .pill {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
