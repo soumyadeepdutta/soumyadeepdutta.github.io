@@ -1,5 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import DeskWorld from './DeskWorld'
 import Hero from './Hero'
+import QuietParts from './QuietParts'
 import ProductionProof from './ProductionProof'
 import SystemsUnderPressure from './SystemsUnderPressure'
 import ProductionDisciplines from './ProductionDisciplines'
@@ -29,7 +31,14 @@ export default function Home({ viewMode = 'portfolio' }) {
             <SimpleResumeView />
           ) : (
             <>
-              <Hero />
+              <DeskWorld>
+                {(scene) => (
+                  <>
+                    <Hero scene={scene} />
+                    <QuietParts />
+                  </>
+                )}
+              </DeskWorld>
               <ProductionProof />
               <SystemsUnderPressure />
               <ProductionDisciplines />

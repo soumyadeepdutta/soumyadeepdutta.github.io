@@ -10,22 +10,11 @@
   --hero-sans: 'IBM Plex Sans', 'DM Sans', sans-serif;
   --hero-hand: 'Caveat', cursive;
 
-  /* Note From The Desk — dark (frame Y0tO3x) */
-  --note-card-bg: #12141a;
-  --note-card-stroke: #a3b1d640;
-  --note-card-shadow: 0 10px 28px #8ba3c71f;
-  --note-card-pad: 40px;
-  --note-card-gap: 32px;
-  --note-card-radius: 32px;
   --note-title: #a3b1d6;
-  --note-body: #f8fafc;
+  --note-body: #a1a1aa;
   --note-desk-bg: #1f2229;
   --note-desk-stroke: transparent;
   --desk-stroke: #c5d0e0;
-  --note-chip-bg: #1f2229;
-  --note-chip-stroke: transparent;
-  --note-value: #ffffff;
-  --note-label: #808b99;
 
   position: relative;
   min-height: 100dvh;
@@ -33,11 +22,6 @@
   flex-direction: column;
   justify-content: center;
   padding: calc(var(--nav-height) + 2.5rem) 0 4.5rem;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(139, 163, 199, 0.08), transparent 55%),
-    radial-gradient(ellipse 50% 40% at 10% 80%, rgba(139, 163, 199, 0.05), transparent 50%),
-    var(--hero-ink);
   color: var(--hero-chalk);
 }
 
@@ -49,27 +33,11 @@
   --hero-steel-soft: #8ba3c755;
   --hero-steel-mid: #5b6f8c66;
 
-  /* Note From The Desk — light (frame srUsb) */
-  --note-card-bg: #eef1f5;
-  --note-card-stroke: #cbd5e1;
-  --note-card-shadow: 0 10px 28px rgba(91, 111, 140, 0.1);
-  --note-card-pad: 32px;
-  --note-card-gap: 18px;
-  --note-card-radius: 28px;
   --note-title: #5b6f8c;
-  --note-body: #263140;
+  --note-body: #52525b;
   --note-desk-bg: #ffffff;
   --note-desk-stroke: #d7dee8;
   --desk-stroke: #5b6f8c;
-  --note-chip-bg: #ffffff;
-  --note-chip-stroke: #d7dee8;
-  --note-value: #18181b;
-  --note-label: #5b6470;
-
-  background:
-    radial-gradient(ellipse 70% 50% at 85% 20%, rgba(91, 111, 140, 0.12), transparent 55%),
-    radial-gradient(ellipse 50% 40% at 10% 80%, rgba(139, 163, 199, 0.1), transparent 50%),
-    var(--hero-ink);
 }
 
 .inner {
@@ -181,107 +149,143 @@
   border-color: var(--hero-steel);
 }
 
-.noteStage {
-  width: 100%;
-  max-width: 30rem;
-  justify-self: end;
-  z-index: 1;
-}
-
-.noteCard {
-  position: relative;
+.deskStage {
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: var(--note-card-gap);
-  padding: var(--note-card-pad);
-  border-radius: var(--note-card-radius);
-  background: var(--note-card-bg);
-  border: 1px solid var(--note-card-stroke);
-  box-shadow: var(--note-card-shadow);
+  gap: 0.75rem;
+}
+
+/* The camera fits the desk inside this box. */
+.deskFrame {
+  width: 100%;
+  height: clamp(20rem, 58vh, 36rem);
+  display: flex;
+  align-items: center;
+}
+
+.note {
+  align-self: center;
+  max-width: 27rem;
 }
 
 .noteHand {
   font-family: var(--hero-hand);
-  font-size: 1.75rem;
+  font-size: 1.6rem;
   font-weight: 500;
   color: var(--note-title);
   line-height: 1.2;
+  margin-bottom: 0.3rem;
 }
 
 .noteBody {
   font-family: var(--hero-sans);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--note-body);
 }
 
-.proofRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+[data-scene='flat'] .deskFrame {
+  height: auto;
 }
 
-.proofChip {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 18px 16px;
-  border-radius: 16px;
-  background: var(--note-chip-bg);
-  border: 1px solid var(--note-chip-stroke);
+/* Handwritten labels pinned to objects; the scene moves them every frame. */
+.hotspots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
 }
 
-.proofValue {
-  font-family: var(--hero-display);
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--note-value);
+.hotspot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.45s ease;
 }
 
-.proofLabel {
-  font-size: 0.6875rem;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-  color: var(--note-label);
+[data-hotspots='true'] .hotspot {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.hotspot span {
+  position: absolute;
+  left: 0;
+  bottom: 0.35rem;
+  transform: translateX(-50%);
+  padding: 0.35rem 0.5rem;
+  white-space: nowrap;
+  font-family: var(--hero-hand);
+  font-size: 1.3rem;
+  line-height: 1.1;
+  color: var(--hero-chalk);
+  text-decoration: underline;
+  text-decoration-color: var(--hero-steel-mid);
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.hotspot[data-side='left'] span {
+  left: auto;
+  right: 2.1rem;
+  bottom: 0;
+  transform: translateY(50%);
+}
+
+.hotspot:hover span,
+.hotspot:focus-visible span {
+  text-decoration-color: var(--hero-steel);
+}
+
+.hotspot:focus-visible {
+  outline: none;
+}
+
+.hotspot:focus-visible span {
+  outline: 2px solid var(--hero-steel);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 @media (max-width: 960px) {
   .inner {
     grid-template-columns: 1fr;
-    gap: 2.25rem;
+    gap: 1.5rem;
   }
 
-  .noteStage {
-    justify-self: stretch;
-    max-width: none;
+  .deskFrame {
+    height: min(92vw, 60vh);
   }
 }
 
 @media (max-width: 560px) {
   .hero {
     padding: calc(var(--nav-height) + 1.75rem) 0 3rem;
-    --note-card-pad: 24px;
-    --note-card-gap: 20px;
-  }
-
-  .proofChip {
-    padding: 14px 10px;
-  }
-
-  .proofValue {
-    font-size: 1.125rem;
   }
 
   .ctaPrimary,
   .ctaSecondary {
-    width: 100%;
+    flex: 1;
+  }
+
+  .hotspot span {
+    font-size: 1.1rem;
+  }
+
+  .hotspot[data-side='left'] span {
+    right: 0.9rem;
+    padding-inline: 0.25rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .noteCard {
-    transform: none !important;
+  .hotspot {
+    transition: none;
   }
 }
