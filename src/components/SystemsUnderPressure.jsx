@@ -3,38 +3,20 @@ import {
   LayoutGroup,
   motion,
   useReducedMotion,
-  useTransform,
 } from 'motion/react'
 import styles from './SystemsUnderPressure.module.css'
 import DealSlot from './DealSlot'
-import { useDealCard, useDealProgress } from '../hooks/useDeal'
+import { useDealProgress } from '../hooks/useDeal'
 import {
   instant,
   respond,
   revealItem,
-  rhythm,
   spring,
   staggerGroup,
   viewport,
 } from '../utils/motionTokens'
 
-const STAGES = [
-  { index: '01', role: 'INGEST', name: 'Firehose', detail: 'event stream' },
-  { index: '02', role: 'CATALOG', name: 'AWS Glue', detail: 'schema layer' },
-  { index: '03', role: 'STORE', name: 'S3 Parquet', detail: 'columnar lake' },
-  { index: '04', role: 'QUERY', name: 'Athena', detail: 'answer in <3s' },
-]
-
 const headerGroup = staggerGroup()
-const corridorGroup = staggerGroup(rhythm.text)
-
-const LAMF_POSE = { y: 40, rotateX: 5, scale: 0.97 }
-
-// The pipeline runs on the LAMF card's progress: the route fill grows across
-// PIPELINE_RANGE and each stage lands as the fill reaches its slot.
-const PIPELINE_RANGE = [0.35, 0.9]
-const STAGE_POSE = { y: 16, scale: 0.96 }
-const STAGE_SPAN = 0.2
 
 // Group SIP leads; the labs slide out from behind it.
 const CASE_POSES = {
@@ -43,127 +25,9 @@ const CASE_POSES = {
   artha: { x: -64, y: 28, rotate: 1.5, rotateY: -4, scale: 0.94 },
 }
 
-function stageWindow(index) {
-  const [from, to] = PIPELINE_RANGE
-  const end = from + ((to - from) * (index + 1)) / STAGES.length
-  return [end - STAGE_SPAN, end]
-}
-
-function CorridorStack({ prefersReduced, progress }) {
-  const [activeStage, setActiveStage] = useState(STAGES.length - 1)
-  const routeScale = useTransform(progress, PIPELINE_RANGE, [0, 1])
-
-  return (
-    <motion.div
-      className={styles.corridor}
-      variants={corridorGroup}
-      initial={prefersReduced ? false : 'hidden'}
-      whileInView="show"
-      viewport={viewport.group}
-      onPointerLeave={() => setActiveStage(STAGES.length - 1)}
-    >
-      <motion.div className={styles.metricHeader} variants={revealItem}>
-        <div className={styles.metricLeft}>
-          <p className={styles.eventValue}>10,000,000+</p>
-          <p className={styles.eventLabel}>
-            log events a day, all of them queryable
-          </p>
-        </div>
-        <div className={styles.queryMetric} aria-label="Query time improved from 15 seconds to under 3 seconds">
-          <span className={`mono ${styles.queryOld}`}>15s</span>
-          <span className={styles.queryArrow} aria-hidden="true">→</span>
-          <strong className={`mono ${styles.queryGain}`}>&lt;3s</strong>
-          <span className={`mono ${styles.queryLabel}`}>ATHENA QUERY</span>
-        </div>
-      </motion.div>
-
-      <LayoutGroup id="lamf-signal-path">
-        <div
-          className={styles.pipeline}
-          role="list"
-          aria-label="Pipeline stages"
-        >
-          <div className={styles.pipelineRoute} aria-hidden="true">
-            <motion.span
-              className={styles.pipelineRouteFill}
-              style={{ scaleX: prefersReduced ? 1 : routeScale }}
-            />
-          </div>
-
-          {STAGES.map((stage, index) => (
-            <DealSlot
-              key={stage.index}
-              className={styles.stageSlot}
-              progress={progress}
-              window={stageWindow(index)}
-              from={STAGE_POSE}
-              role="listitem"
-            >
-              <motion.div
-                className={styles.stage}
-                data-active={activeStage === index ? 'true' : undefined}
-                tabIndex={0}
-                aria-current={activeStage === index ? 'step' : undefined}
-                aria-label={`${stage.role}: ${stage.name}`}
-                onPointerEnter={() => setActiveStage(index)}
-                onFocus={() => setActiveStage(index)}
-                onClick={() => setActiveStage(index)}
-                whileHover={prefersReduced ? undefined : respond.lift}
-                whileTap={prefersReduced ? undefined : respond.press}
-                transition={spring.hover}
-              >
-                {activeStage === index && (
-                  <motion.span
-                    className={styles.stageActive}
-                    layoutId="lamf-active-stage"
-                    style={{
-                      borderRadius: 14,
-                      boxShadow:
-                        'inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -18px 34px rgba(9, 12, 18, 0.08)',
-                    }}
-                    transition={prefersReduced ? instant : spring.highlight}
-                    aria-hidden="true"
-                  />
-                )}
-                <div className={styles.stageTop}>
-                  <span className={`mono ${styles.stageIndex}`}>
-                    {stage.index}
-                  </span>
-                  <span className={`mono ${styles.stageRole}`}>
-                    {stage.role}
-                  </span>
-                </div>
-                <strong className={styles.stageName}>{stage.name}</strong>
-                <span className={`mono ${styles.stageDetail}`}>
-                  {stage.detail}
-                </span>
-              </motion.div>
-            </DealSlot>
-          ))}
-        </div>
-      </LayoutGroup>
-
-      <motion.div className={styles.obsRail} variants={revealItem}>
-        <span className={styles.obsLine} aria-hidden="true" />
-        <div className={styles.obsCopy}>
-          <span className={`mono ${styles.obsLabel}`}>
-            TRACE THE WHOLE PATH
-          </span>
-          <span className={`mono ${styles.obsTools}`}>
-            Prometheus &nbsp;/&nbsp; Tempo &nbsp;/&nbsp; Grafana
-          </span>
-        </div>
-      </motion.div>
-    </motion.div>
-  )
-}
-
 export default function SystemsUnderPressure() {
   const prefersReduced = useReducedMotion()
   const [activeCase, setActiveCase] = useState('sip')
-  const lamfRef = useRef(null)
-  const lamfProgress = useDealProgress(lamfRef)
-  const lamfStyle = useDealCard(lamfProgress, { from: LAMF_POSE })
   const secondaryRef = useRef(null)
   const secondaryProgress = useDealProgress(secondaryRef)
 
@@ -209,38 +73,6 @@ export default function SystemsUnderPressure() {
             them easier to see.
           </motion.p>
         </motion.header>
-
-        <motion.article
-          ref={lamfRef}
-          className={styles.lamf}
-          aria-label="LAMF flagship case"
-          style={lamfStyle}
-        >
-          <div className={styles.lamfNarrative}>
-            <div className={styles.lamfIntro}>
-              <p className={styles.lamfName}>LAMF</p>
-              <p className={styles.lamfStatement}>
-                Loan Against Mutual Fund: a lending platform for 23 AMCs, where
-                throughput, auditability, and recovery all matter at once.
-              </p>
-              <p className={`mono ${styles.lamfStack}`}>
-                AWS &nbsp;/&nbsp; EVENT-DRIVEN &nbsp;/&nbsp; OBSERVABILITY
-                &nbsp;/&nbsp; MCP
-              </p>
-            </div>
-            <div className={styles.lamfLesson}>
-              <p className={`mono ${styles.lessonLabel}`}>THE HARD PART</p>
-              <p className={styles.lessonText}>
-                Make failure visible before it becomes customer-facing.
-              </p>
-            </div>
-          </div>
-
-          <CorridorStack
-            prefersReduced={prefersReduced}
-            progress={lamfProgress}
-          />
-        </motion.article>
 
         <LayoutGroup id="secondary-casework">
           <div

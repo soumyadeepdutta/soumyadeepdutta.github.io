@@ -60,14 +60,11 @@ export const instant = { duration: 0 }
 /** View swap between portfolio and brief. */
 export const viewSwap = { duration: 0.32, ease: ease.outExpo }
 
-/** Hero note card idle float; only starts once the desk sketch is drawn. */
-export const idleFloat = {
-  y: [0, -8, 0],
-  transition: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
-}
-
 /** Stagger rhythm (seconds between siblings). */
 export const rhythm = { text: 0.08, cards: 0.1 }
+
+/** Word-by-word text reveal: each word rises from a clipped mask. */
+export const wordRise = { step: 0.024, from: '110%' }
 
 /** Viewport triggers for once-only Rise. */
 export const viewport = {

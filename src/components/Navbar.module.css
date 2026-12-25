@@ -2,6 +2,7 @@
   --nav-steel: #8ba3c7;
   --nav-steel-soft: #8ba3c744;
   --nav-pill: #141418cc;
+  --nav-sheet: #141418;
   --nav-chalk: #f4f4f5;
   --nav-muted: #a1a1aa;
   --nav-ink: #09090b;
@@ -22,6 +23,7 @@
 
 [data-theme='light'] .navbar {
   --nav-pill: #ffffffd9;
+  --nav-sheet: #ffffff;
   --nav-chalk: #18181b;
   --nav-muted: #52525b;
   --nav-ink: #f4f4f5;
@@ -320,6 +322,7 @@
   transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
 }
 
+.navbar.introBusy .pill,
 .navbar.expanded .pill {
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -507,6 +510,12 @@
   outline-offset: 3px;
 }
 
+.themeIcon {
+  display: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
 .resumeCta {
   display: inline-flex;
   align-items: center;
@@ -533,11 +542,10 @@
   display: flex;
   flex-direction: column;
   margin: 0.35rem 1.25rem 0;
-  background: var(--nav-pill);
+  /* Solid: it opens over the headline, which must not show through. */
+  background: var(--nav-sheet);
   border: 1px solid var(--nav-steel-soft);
   border-radius: 22px;
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   padding: 0.55rem 1rem 0.85rem;
   overflow: hidden;
 }
@@ -593,6 +601,73 @@
 
   .navExtras {
     margin-left: auto;
+  }
+}
+
+/* Phones: name, view switch, theme and resume all have to share one row. */
+@media (max-width: 480px) {
+  .wrap {
+    padding-inline: 0.75rem;
+  }
+
+  .mobileNav {
+    margin-inline: 0.75rem;
+  }
+
+  .pill,
+  .navbar.collapsed .pill {
+    gap: 0.4rem;
+    padding: 0.55rem 0.6rem 0.55rem 0.9rem;
+  }
+
+  .viewSwitch button {
+    padding-inline: 0.45rem;
+  }
+
+  .themeToggle {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+  }
+
+  .themeLabel {
+    display: none;
+  }
+
+  .themeIcon {
+    display: block;
+  }
+
+  .resumeCta {
+    padding-inline: 0.8rem;
+  }
+}
+
+@media (max-width: 385px) {
+  .pill,
+  .navbar.collapsed .pill {
+    gap: 0.25rem;
+  }
+
+  .brandLabel {
+    font-size: 0.95rem;
+  }
+
+  .viewSwitch button {
+    padding-inline: 0.35rem;
+  }
+
+  .resumeCta {
+    padding-inline: 0.65rem;
+  }
+}
+
+/* The hero's own Resume button is right below while the pill is open. */
+@media (max-width: 356px) {
+  .navbar.expanded .actions {
+    display: none;
   }
 }
 

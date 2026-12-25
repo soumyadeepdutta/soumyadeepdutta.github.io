@@ -17,6 +17,7 @@ import {
   PILL_EXPAND_MS,
   STORY,
   startLanding,
+  whenCalm,
 } from '../utils/introChoreography'
 import { schedulePen } from '../utils/penSchedule'
 import {
@@ -94,9 +95,9 @@ const INTRO_PHASE_MS = {
   fly: STORY.arrival.flyMs,
 }
 
-function IntroCloud({ phase, prefersReduced, shift }) {
+function IntroCloud({ phase, started, prefersReduced, shift }) {
   const drawing = phase === 'draw'
-  const visible = drawing || phase === 'emerge'
+  const visible = (drawing && started) || phase === 'emerge'
   const shifted = phase === 'emerge' || phase === 'dissolve'
   const evaporating = phase === 'dissolve'
 
@@ -139,7 +140,11 @@ function IntroCloud({ phase, prefersReduced, shift }) {
             strokeLinecap="round"
             strokeLinejoin="round"
             initial={prefersReduced ? false : { pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: look.opacity }}
+            animate={
+              started || prefersReduced
+                ? { pathLength: 1, opacity: look.opacity }
+                : { pathLength: 0, opacity: 0 }
+            }
             transition={
               prefersReduced
                 ? { duration: 0 }
@@ -177,6 +182,7 @@ export default function Navbar({
   const [introPhase, setIntroPhase] = useState(() =>
     readInitialIntroPhase(viewMode)
   )
+  const [penReady, setPenReady] = useState(false)
   const [flyTarget, setFlyTarget] = useState(null)
   const prefersReduced = useReducedMotion()
   const location = useLocation()
@@ -197,6 +203,9 @@ export default function Navbar({
   useEffect(() => {
     if (viewMode === 'brief' && introPhase !== 'done') finishIntro()
   }, [viewMode, introPhase, finishIntro])
+
+  // The pen waits out the page's first layout, so its strokes never skip.
+  useEffect(() => whenCalm(() => setPenReady(true)), [])
 
   // Pencil storyboard: draw → emerge → dissolve → highlight → nav FLIP.
   useEffect(() => {
@@ -230,13 +239,7 @@ export default function Navbar({
     }
 
     if (introPhase === 'draw') {
-      if (document.fonts?.ready) {
-        document.fonts.ready.then(() => {
-          if (!cancelled) advance()
-        })
-      } else {
-        advance()
-      }
+      if (penReady) advance()
     } else {
       advance()
     }
@@ -245,7 +248,7 @@ export default function Navbar({
       cancelled = true
       window.clearTimeout(phaseTimer)
     }
-  }, [introPhase])
+  }, [introPhase, penReady])
 
   // desktop: wait for ~0.72s pill expand; mobile: shorter settle
   useEffect(() => {
@@ -370,7 +373,9 @@ export default function Navbar({
   const brandRevealed = introPhase === 'expanding' || introPhase === 'done'
   const showExtras = brandRevealed
   // Pill stays mounted invisibly so its brand label can be measured for FLIP.
-  const pillOpacity = brandRevealed ? 1 : 0
+  // Not quite 0: browsers skip painting at 0, and the first paint would then
+  // stall the frame in which the pill starts to open.
+  const pillOpacity = brandRevealed ? 1 : 0.003
 
   const chromeExpanded =
     introPhase === 'expanding' ||
@@ -530,6 +535,7 @@ export default function Navbar({
 
               <IntroCloud
                 phase={introPhase}
+                started={penReady}
                 prefersReduced={prefersReduced}
                 shift={cloudShift}
               />

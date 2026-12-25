@@ -5,10 +5,12 @@
  * Act 1  Signature   the pen sketches the cloud; the name writes in beside it
  * Act 2  Arrival     the name flies into the nav and the pill opens
  * Act 3  Headline    hero copy settles quickly and then holds still
- * Act 4  The desk    the note card rises and the same pen draws the desk,
- *                    object by object, while nothing else on screen moves.
- *                    The note text, proof chips and idle float only arrive
- *                    once the drawing is finished.
+ * Act 4  The desk    the same pen draws the desk in 3D, object by object, and
+ *                    each object is shaded in once its lines are down. Nothing
+ *                    else on screen moves until the drawing is finished.
+ * Act 5  Under it    from here the scroll holds the pen: the camera sinks
+ *                    through the floor and draws the machine room as it goes
+ *                    (camera stops live in src/three/shots.js).
  *
  * Seconds unless the name says ms.
  */
@@ -17,6 +19,8 @@ import { spring } from './motionTokens'
 
 export const STORY = {
   signature: {
+    /** The pen waits for fonts and a smooth run of frames, up to this long. */
+    calmCapMs: 1400,
     /** Cloud pen, in cloud viewBox units per second. */
     pen: {
       speed: 360,
@@ -46,13 +50,15 @@ export const STORY = {
   },
 
   desk: {
-    /** Card rise after landing, when the card is already on screen. */
-    cardAt: 0.35,
-    /** The pen writes the caption as the card settles... */
-    captionAfterCard: 0.1,
-    /** ...then moves on to the desk as the caption finishes. */
-    drawAfterCard: 0.62,
-    /** Desk pen, in desk viewBox units per second (the desk renders smaller). */
+    /** The pen reaches the desk this long after landing. */
+    drawAt: 0.35,
+    captionAfterDraw: 0.1,
+    /** Line work for the whole 3D desk, split between objects by ink. */
+    drawSeconds: 3.4,
+    /** Each object is shaded in this long after its own last stroke. */
+    shadeAfter: 0.05,
+    shadeSeconds: 0.9,
+    /** Flat sketch pen (no WebGL), in desk viewBox units per second. */
     pen: {
       speed: 1000,
       minDuration: 0.1,
@@ -60,7 +66,7 @@ export const STORY = {
       /** Pen-lift between objects: desk → laptop → mug → books. */
       pause: 0.12,
     },
-    /** Note text and chips start this long before the last stroke ends. */
+    /** Note text starts this long before the last stroke ends. */
     textLeadIn: 0.2,
   },
 
@@ -72,6 +78,38 @@ export const PILL_EXPAND_MS = STORY.arrival.pillExpandMs
 export const LANDING_DELAY_MS = Math.round(
   PILL_EXPAND_MS * STORY.arrival.landingAtProgress,
 )
+
+/**
+ * Calls back once fonts are in and a few frames in a row arrive on time, i.e.
+ * the page's own start-up work is done. Returns a cancel function.
+ */
+export function whenCalm(callback) {
+  let raf = 0
+  let done = false
+  const finish = () => {
+    if (done) return
+    stop()
+    callback()
+  }
+  const cap = window.setTimeout(finish, STORY.signature.calmCapMs)
+  const stop = () => {
+    done = true
+    window.clearTimeout(cap)
+    cancelAnimationFrame(raf)
+  }
+  let last = 0
+  let streak = 0
+  const watch = (now) => {
+    streak = last && now - last < 40 ? streak + 1 : 0
+    last = now
+    if (streak >= 5) finish()
+    else raf = requestAnimationFrame(watch)
+  }
+  Promise.resolve(document.fonts?.ready).then(() => {
+    if (!done) raf = requestAnimationFrame(watch)
+  })
+  return stop
+}
 
 let landingStarted = false
 const listeners = new Set()

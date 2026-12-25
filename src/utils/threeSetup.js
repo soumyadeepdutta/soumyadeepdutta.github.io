@@ -5,8 +5,9 @@ import * as THREE from 'three'
  * - alpha background so CSS colours show through
  * - antialias on desktop, off on mobile for performance
  * - DPR capped at 1.5 to stay GPU-budget-safe
+ * `options` are passed through to WebGLRenderer.
  */
-export function createRenderer(canvas) {
+export function createRenderer(canvas, options = {}) {
   const dpr = Math.min(window.devicePixelRatio, 1.5)
   const isMobile = window.innerWidth < 768
 
@@ -15,6 +16,7 @@ export function createRenderer(canvas) {
     alpha: true,
     antialias: !isMobile,
     powerPreference: 'low-power',
+    ...options,
   })
 
   renderer.setPixelRatio(dpr)
